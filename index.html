@@ -6,48 +6,201 @@
   <title>Phaeez Kitchen</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; color: blue; background: 800030; }
-    nav { background: #800020; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+    body { font-family: Arial, sans-serif; margin: 0; color: #222; background: #fff; }
+    nav { background: #800020; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     nav a { color: white; text-decoration: none; margin-left: 16px; }
     nav .logo { font-weight: bold; color: gold; font-size: 1.2rem; margin: 0; }
     .hero { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('hero.jpg') center/cover; color: white; text-align: center; padding: 120px 20px; }
     .hero p { color: gold; font-size: 1.2rem; }
-    .btn { display: inline-block; background: gold; color: #800020; padding: 14px 28px; border-radius: 30px; text-decoration: none; font-weight: bold; margin-top: 16px; }
+    .btn { display: inline-block; background: gold; color: #800020; padding: 14px 28px; border-radius: 30px; text-decoration: none; font-weight: bold; margin-top: 16px; border: none; cursor: pointer; font-size: 1rem; }
     .btn:hover { background: white; }
     section { max-width: 900px; margin: 40px auto; padding: 0 20px; }
     h2 { color: #800020; border-bottom: 2px solid gold; padding-bottom: 6px; }
+
+    /* Category Filter Buttons */
+    .filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-btn { background: white; color: #800020; border: 2px solid #800020; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+    .filter-btn.active, .filter-btn:hover { background: #800020; color: gold; }
+
+    /* Menu Cards */
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-    .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: transform 0.2s; }
+    .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transition: transform 0.2s; display: flex; flex-direction: column; }
     .card:hover { transform: translateY(-6px); }
     .card img { width: 100%; height: 180px; object-fit: cover; }
-    .card div { padding: 14px; }
-    .price { color: #800020; font-weight: bold; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+    .price { color: #800020; font-weight: bold; margin: 8px 0; }
+    .add-btn { background: #800020; color: gold; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
+    .add-btn:hover { background: #5a0016; }
+
+    /* Order Cart Box */
+    .cart-box { background: #fff9e6; border: 2px solid gold; border-radius: 10px; padding: 20px; margin-top: 30px; }
+    .cart-box h3 { color: #800020; margin-top: 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #e6d8a8; }
+    .remove-btn { background: transparent; color: #800020; border: none; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+    .cart-total { font-size: 1.2rem; font-weight: bold; color: #800020; margin: 14px 0; }
+
+    /* Customer Details Inputs */
+    .customer-details { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+    .customer-details input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; width: 100%; }
+
     footer { text-align: center; padding: 20px; color: #777; font-size: 0.9rem; }
   </style>
 </head>
 <body>
+
+  <!-- Navigation Bar -->
   <nav>
     <p class="logo">Phaeez Kitchen</p>
-    <div><a href="#menu">Menu</a><a href="#contact">Contact</a></div>
+    <div>
+      <a href="#menu">Menu</a>
+      <a href="#cart">Order (<span id="cart-count">0</span>)</a>
+      <a href="#contact">Contact</a>
+    </div>
   </nav>
+
+  <!-- Hero Section -->
   <div class="hero">
     <h1>Phaeez Kitchen</h1>
     <p>Proudly serving a taste of home</p>
-    <a class="btn" href="https://wa.me/2349037935209">Order on WhatsApp</a>
+    <a class="btn" href="#menu">Browse Menu & Order</a>
   </div>
+
+  <!-- Menu Section -->
   <section id="menu">
     <h2>Our Menu</h2>
-    <div class="cards">
-      <div class="card"><img src="jollof.jpg" alt="Jollof rice"><div><h3>Jollof Rice</h3><p class="price">From N3,500</p></div></div>
-      <div class="card"><img src="chicken.jpg" alt="Grilled chicken"><div><h3>Grilled Chicken</h3><p class="price">From N3,000</p></div></div>
-      <div class="card"><img src="hero.jpg" alt="Jollof and dodo"><div><h3>Jollof and Dodo</h3><p class="price">From N4,000</p></div></div>
+
+    <!-- Filter Buttons -->
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterMenu('All', this)">All</button>
+      <button class="filter-btn" onclick="filterMenu('Rice', this)">Rice Dishes</button>
+      <button class="filter-btn" onclick="filterMenu('Grilled', this)">Grilled</button>
+      <button class="filter-btn" onclick="filterMenu('Combo', this)">Combos</button>
+    </div>
+
+    <!-- JavaScript will render your menu cards here -->
+    <div class="cards" id="menu-container"></div>
+
+    <!-- Interactive Order Cart -->
+    <div class="cart-box" id="cart">
+      <h3>Your Order</h3>
+      <div id="cart-items">
+        <p style="color:#666;">No items selected yet. Click "+ Add to Order" on any dish above.</p>
+      </div>
+      <div class="cart-total">Total: N<span id="cart-total">0</span></div>
+
+      <!-- Optional Customer Details Form -->
+      <div class="customer-details">
+        <input type="text" id="cust-address" placeholder="Enter your Delivery Address">
+        <input type="tel" id="cust-phone" placeholder="Enter your Phone Number">
+      </div>
+
+      <button class="btn" style="margin-top:0;" onclick="sendWhatsAppOrder()">Send Order on WhatsApp</button>
     </div>
   </section>
+
+  <!-- Contact Section -->
   <section id="contact">
     <h2>Contact</h2>
     <p>Email: <a href="mailto:phaeezeducation@gmail.com">phaeezeducation@gmail.com</a></p>
     <p>Phone: 09037935209</p>
   </section>
+
   <footer>Sample project by Phaeez Akinyo</footer>
+
+  <script>
+    // 1. Menu Data (Add new dishes here and everything updates automatically)
+    const menuItems = [
+      { id: 1, name: "Jollof Rice", price: 3500, category: "Rice", image: "jollof.jpg", alt: "Jollof rice" },
+      { id: 2, name: "Grilled Chicken", price: 3000, category: "Grilled", image: "chicken.jpg", alt: "Grilled chicken" },
+      { id: 3, name: "Jollof and Dodo", price: 4000, category: "Combo", image: "hero.jpg", alt: "Jollof and dodo" }
+    ];
+
+    let cart = [];
+
+    // 2. Render Menu Cards based on selected category
+    function renderMenu(category = "All") {
+      const container = document.getElementById("menu-container");
+      const filtered = category === "All"
+        ? menuItems
+        : menuItems.filter(item => item.category === category);
+
+      container.innerHTML = filtered.map(item => `
+        <div class="card">
+          <img src="${item.image}" alt="${item.alt}">
+          <div class="card-body">
+            <div>
+              <h3>${item.name}</h3>
+              <p class="price">N${item.price.toLocaleString()}</p>
+            </div>
+            <button class="add-btn" onclick="addToCart(${item.id})">+ Add to Order</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 3. Handle Filter Button Clicks
+    function filterMenu(category, buttonEl) {
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      buttonEl.classList.add("active");
+      renderMenu(category);
+    }
+
+    // 4. Add & Remove Items from Cart
+    function addToCart(id) {
+      const item = menuItems.find(m => m.id === id);
+      cart.push(item);
+      updateCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItemsEl = document.getElementById("cart-items");
+      const totalEl = document.getElementById("cart-total");
+      const countEl = document.getElementById("cart-count");
+
+      countEl.textContent = cart.length;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<p style="color:#666;">No items selected yet. Click "+ Add to Order" on any dish above.</p>';
+        totalEl.textContent = "0";
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <span>${item.name} - N${item.price.toLocaleString()}</span>
+          <button class="remove-btn" onclick="removeFromCart(${idx})">Remove</button>
+        </div>
+      `).join("");
+
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      totalEl.textContent = total.toLocaleString();
+    }
+
+    // 5. Build and Open WhatsApp Order Message with Customer Details
+    function sendWhatsAppOrder() {
+      if (cart.length === 0) {
+        alert("Please add at least one dish to your order first!");
+        return;
+      }
+
+      const address = document.getElementById("cust-address").value.trim() || "[Please reply with your Delivery Address]";
+      const phone = document.getElementById("cust-phone").value.trim() || "[Please reply with your Phone Number]";
+
+      const lines = cart.map(item => `- ${item.name} (N${item.price.toLocaleString()})`).join("\n");
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+      const message = `Hello Phaeez Kitchen! I would like to place an order:\n\n${lines}\n\nTotal: N${total.toLocaleString()}\n\n--- Customer Details ---\n1. Delivery Address: ${address}\n2. Phone Number: ${phone}`;
+
+      window.open(`https://wa.me/2349037935209?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    // Load all menu items when the page opens
+    renderMenu("All");
+  </script>
 </body>
 </html>
